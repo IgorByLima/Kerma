@@ -1,4 +1,4 @@
-import api from './client';
+
 
 export interface TicketImpressao {
   codigo: string;
