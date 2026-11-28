@@ -9,9 +9,25 @@ export interface TicketImpressao {
 }
 
 export async function imprimirTickets(tickets: TicketImpressao[]): Promise<void> {
-  await api.post('/impressao/imprimir', { tickets });
-}
+  // Chama o agente local que roda na máquina do caixa
+  const payload = {
+    tickets: tickets.map(t => ({
+      codigo: t.codigo,
+      nomeItem: t.nomeItem,
+      eventoNome: t.eventoNome,
+    }))
+  };
 
+  try {
+    await fetch('http://localhost:5100/imprimir', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error('Agente de impressão não encontrado. Verifique se o kerma.agente está rodando.');
+  }
+}
 // Mantemos essas funções para compatibilidade com CaixaPage
 export function impressoraConectada(): boolean {
   return true; // sempre true — impressora gerenciada pelo backend
